@@ -46,12 +46,6 @@ test("quitting an unfinished game discards it", () => {
   expect(closed).toEqual({ ...emptyData, lastPlayerNames: ["A", "B"] });
 });
 
-test("importing a backup skips games already in the history", () => {
-  const older = { ...makeGame(["C", "D"], score8000, bust, score8000, bust), startedAt: 0 };
-  const event = { type: "historyImported" as const, games: [older, ...finished.history] };
-  expect(updateData(finished, event).history.map(({ id }) => id)).toEqual(["g1", "test"]);
-});
-
 test("unreadable data is set aside, not overwritten", () => {
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
   const store = fakeStore({ "ten-grand": "not json" });

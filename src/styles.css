@@ -651,11 +651,6 @@ button:disabled {
   color: white;
 }
 
-.backup {
-  display: grid;
-  gap: 10px;
-}
-
 /* Dialogs */
 
 dialog {

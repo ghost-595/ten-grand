@@ -1,8 +1,7 @@
-import { useRef, useState, type ChangeEvent, type Dispatch } from "react";
+import { useState, type Dispatch } from "react";
 import { getGameState, type Game } from "../engine/game.ts";
-import { parseData, type SavedData } from "../storage/savedData.ts";
+import type { SavedData } from "../storage/savedData.ts";
 import type { DataEvent } from "../storage/updateData.ts";
-import { shareBackup } from "./backup.ts";
 import { ConfirmDialog } from "./Dialog.tsx";
 import { formatPoints } from "./format.ts";
 import { Icon } from "./Icon.tsx";
@@ -61,7 +60,6 @@ export function HistoryScreen({ data, dispatch, onBack }: Props) {
             ))}
           </ul>
         )}
-        <Backup data={data} onImport={(games) => dispatch({ type: "historyImported", games })} />
       </main>
       {gameToDelete && (
         <ConfirmDialog
@@ -88,45 +86,6 @@ function BackBar({ label, title, onBack }: { label: string; title: string; onBac
       </button>
       <h1>{title}</h1>
     </header>
-  );
-}
-
-/** Saves the history to a file, or adds games from one. */
-function Backup({ data, onImport }: { data: SavedData; onImport: (games: Game[]) => void }) {
-  const fileInput = useRef<HTMLInputElement>(null);
-  const [message, setMessage] = useState("");
-
-  const importFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const input = event.currentTarget;
-    const file = input.files?.[0];
-    if (!file) return;
-    try {
-      const { history } = parseData(await file.text());
-      const existing = new Set(data.history.map(({ id }) => id));
-      const newGames = history.filter(({ id }) => !existing.has(id)).length;
-      onImport(history);
-      setMessage(newGames === 1 ? "Added 1 game." : `Added ${newGames} games.`);
-    } catch {
-      setMessage("That file isn’t a Ten Grand backup.");
-    }
-    input.value = ""; // Lets the same file be chosen again.
-  };
-
-  return (
-    <section className="backup">
-      <div className="button-row">
-        <button className="secondary" disabled={data.history.length === 0} onClick={() => shareBackup(data)}>
-          Back up
-        </button>
-        <button className="secondary" onClick={() => fileInput.current?.click()}>
-          Restore
-        </button>
-      </div>
-      <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={importFile} />
-      <p className="note" role="status">
-        {message || "Back up saves your history to a file. Restore adds games from one."}
-      </p>
-    </section>
   );
 }
 

@@ -1,4 +1,4 @@
-import { getGameState, type Game, type TurnAction } from "../engine/game.ts";
+import { getGameState, type TurnAction } from "../engine/game.ts";
 import type { SavedData } from "./savedData.ts";
 
 export type DataEvent =
@@ -7,8 +7,7 @@ export type DataEvent =
   | { type: "actionUndone" }
   /** A finished game stays in the history; an unfinished one is discarded. */
   | { type: "gameClosed" }
-  | { type: "historyGameDeleted"; id: string }
-  | { type: "historyImported"; games: Game[] };
+  | { type: "historyGameDeleted"; id: string };
 
 export function updateData(data: SavedData, event: DataEvent): SavedData {
   switch (event.type) {
@@ -24,11 +23,6 @@ export function updateData(data: SavedData, event: DataEvent): SavedData {
       return { ...data, currentGame: null };
     case "historyGameDeleted":
       return { ...data, history: data.history.filter((game) => game.id !== event.id) };
-    case "historyImported": {
-      const existing = new Set(data.history.map((game) => game.id));
-      const added = event.games.filter((game) => !existing.has(game.id));
-      return { ...data, history: [...data.history, ...added].sort((a, b) => b.startedAt - a.startedAt) };
-    }
   }
 }
 

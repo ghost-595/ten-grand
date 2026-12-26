@@ -36,7 +36,7 @@ export function saveData(store: KeyValueStore, data: SavedData): void {
   }
 }
 
-/** Parses saved or backed-up data. Throws if it isn't valid. */
+/** Parses saved data. Throws if it isn't valid. */
 export function parseData(json: string): SavedData {
   const data: unknown = JSON.parse(json);
   if (!isRecord(data) || !Array.isArray(data.history) || !isStringArray(data.lastPlayerNames)) {
