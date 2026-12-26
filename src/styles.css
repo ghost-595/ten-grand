@@ -467,9 +467,12 @@ button:disabled {
 
 .score-sheet {
   overflow: auto;
+  /* Lets the turn details match the visible width when the table is wider. */
+  container-type: inline-size;
 }
 
 .score-sheet table {
+  min-width: 100%;
   margin: 0 auto;
   border-collapse: collapse;
   text-align: center;
@@ -502,6 +505,94 @@ button:disabled {
 .score-sheet tfoot {
   font-weight: 600;
   color: var(--gold);
+}
+
+.score-sheet > .note {
+  position: sticky;
+  left: 0;
+  padding: 12px 16px;
+  text-align: center;
+}
+
+.score-sheet td:has(> .turn-score) {
+  padding: 3px;
+}
+
+.turn-score {
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  font-variant-numeric: inherit;
+}
+
+.turn-score[aria-expanded="true"] {
+  background: rgb(255 255 255 / 14%);
+}
+
+.score-sheet .turn-details-cell {
+  padding: 3px 0 10px;
+}
+
+.turn-details {
+  position: sticky;
+  left: 0;
+  width: 100cqi;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--panel);
+  text-align: left;
+  white-space: normal;
+}
+
+.turn-details h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.turn-details h3 span {
+  flex: none;
+  color: var(--gold);
+}
+
+.turn-details ol {
+  display: grid;
+  gap: 8px;
+}
+
+.turn-details li {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  font-size: 0.88rem;
+}
+
+.turn-details small {
+  grid-column: 2;
+}
+
+.roll-number {
+  color: var(--muted);
+}
+
+.roll-dice {
+  display: flex;
+  gap: 4px;
+}
+
+.roll-dice .die {
+  width: 28px;
+  height: 28px;
+  font-size: 0.72rem;
+}
+
+.roll-points {
+  text-align: right;
 }
 
 /* History */

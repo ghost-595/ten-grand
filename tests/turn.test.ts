@@ -96,3 +96,33 @@ test("roll numbers keep counting after a rollout", () => {
   expect(rollout.savedDice).toEqual([]);
   expect(saveDice(rollout, ["hundred"])!.savedDice).toEqual([{ face: "hundred", roll: 2 }]);
 });
+
+describe("the record of a finished turn", () => {
+  const record = (...actions: TurnAction[]) =>
+    getGameState(makeGame(["A", "B"], ...actions)).completedTurns[0]!;
+
+  test("lists the dice and points of each roll", () => {
+    const { rolls, points } = record(
+      rollAgain(...fiveAcesAndFifty),
+      rollAgain("hundred", "hundred"),
+      rollAgain("king", "king", "king", "fifty"),
+      endTurn("hundred", "fifty", "fifty"),
+    );
+    expect(rolls.map((roll) => roll.points)).toEqual([2850, 200, 650, 200]);
+    expect(rolls.map((roll) => roll.isRollout)).toEqual([true, false, true, false]);
+    expect(rolls[1]!.dice).toEqual(["hundred", "hundred"]);
+    expect(points).toBe(3900);
+  });
+
+  test("a full house only adds what earlier dice hadn't", () => {
+    const { rolls } = record(rollAgain("hundred", "fifty"), endTurn("ace", "queen", "king", "jack"));
+    expect(rolls.map((roll) => roll.points)).toEqual([150, 50]);
+    expect(rolls[1]!.isFullHouse).toBe(true);
+  });
+
+  test("a bust keeps the rolls before it", () => {
+    const { rolls, points } = record(rollAgain(...fiveAcesAndFifty), rollAgain("hundred"), rollAgain("fifty"), bust);
+    expect(rolls.map((roll) => roll.points)).toEqual([2850, 100, 50]);
+    expect(points).toBe(2850);
+  });
+});

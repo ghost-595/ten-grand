@@ -6,6 +6,15 @@ export interface SavedDie {
   readonly roll: number;
 }
 
+/** A roll that dice were saved from. */
+export interface ScoredRoll {
+  readonly dice: readonly DieFace[];
+  /** What the roll added to the turn. A full house adds less if a 100 or 50 already counted. */
+  readonly points: number;
+  readonly isFullHouse: boolean;
+  readonly isRollout: boolean;
+}
+
 /** A player's turn in progress. */
 export interface Turn {
   /** Points that survive a bust, because a roll scored after the rollout that earned them. */
@@ -14,8 +23,8 @@ export interface Turn {
   readonly atRiskPoints: number;
   /** Dice set aside from the current set of six. Empty again after a rollout. */
   readonly savedDice: readonly SavedDie[];
-  /** How many rolls have been scored so far this turn, including any before a rollout. */
-  readonly scoredRolls: number;
+  /** Every roll scored so far this turn, including any before a rollout. */
+  readonly rolls: readonly ScoredRoll[];
   /** True when all six dice have scored and none have been saved from the next roll yet. */
   readonly isRollout: boolean;
 }
@@ -24,7 +33,7 @@ export const newTurn: Turn = {
   lockedPoints: 0,
   atRiskPoints: 0,
   savedDice: [],
-  scoredRolls: 0,
+  rolls: [],
   isRollout: false,
 };
 
@@ -35,7 +44,7 @@ export const remainingDice = (turn: Turn) => diceCount - turn.savedDice.length;
 export function saveDice(turn: Turn, dice: readonly DieFace[]): Turn | null {
   if (dice.length === 0 || dice.length > remainingDice(turn)) return null;
 
-  const roll = turn.scoredRolls + 1;
+  const roll = turn.rolls.length + 1;
   const savedDice = [...turn.savedDice, ...dice.map((face) => ({ face, roll }))];
   const fullHouse = isFullHouse(savedDice.map(({ face }) => face));
   const rollPoints = pointsForRoll(dice);
@@ -44,14 +53,16 @@ export function saveDice(turn: Turn, dice: readonly DieFace[]): Turn | null {
   // Scoring on the first roll after a rollout locks in everything earned before it.
   const lockedPoints = turn.isRollout ? totalPoints(turn) : turn.lockedPoints;
   const carriedPoints = turn.isRollout ? 0 : turn.atRiskPoints;
+  // A full house replaces the points already counted for any 100 or 50 saved earlier.
+  const atRiskPoints = fullHouse ? fullHouseValue : carriedPoints + (rollPoints ?? 0);
+  const points = lockedPoints + atRiskPoints - totalPoints(turn);
   const isRollout = savedDice.length === diceCount;
 
   return {
     lockedPoints,
-    // A full house replaces the points already counted for any 100 or 50 saved earlier.
-    atRiskPoints: fullHouse ? fullHouseValue : carriedPoints + (rollPoints ?? 0),
+    atRiskPoints,
     savedDice: isRollout ? [] : savedDice,
-    scoredRolls: roll,
+    rolls: [...turn.rolls, { dice, points, isFullHouse: fullHouse, isRollout }],
     isRollout,
   };
 }

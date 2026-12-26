@@ -1,5 +1,5 @@
 import { winningScore, type DieFace } from "./scoring.ts";
-import { newTurn, saveDice, totalPoints, type Turn } from "./turn.ts";
+import { newTurn, saveDice, totalPoints, type ScoredRoll, type Turn } from "./turn.ts";
 
 /** What the current player did after a roll. */
 export type TurnAction =
@@ -22,6 +22,8 @@ export interface Game {
 export interface CompletedTurn {
   points: number;
   isBust: boolean;
+  /** The rolls that scored. A bust is one more roll after these. */
+  rolls: readonly ScoredRoll[];
 }
 
 /** Turns are strictly in player order, so turn `i` belongs to player `i % players.length`. */
@@ -70,21 +72,24 @@ export function turnsOfPlayer(state: GameState, playerIndex: number): CompletedT
 
 function perform(progress: Progress, action: TurnAction): Progress {
   if (isOver(progress)) throw new Error("The game is already over");
-  if (action.type === "bust") return finishTurn(progress, progress.currentTurn.lockedPoints, true);
+  if (action.type === "bust") {
+    const { lockedPoints, rolls } = progress.currentTurn;
+    return finishTurn(progress, { points: lockedPoints, isBust: true, rolls });
+  }
 
   const turn = saveDice(progress.currentTurn, action.saving);
   if (!turn) throw new Error(`Can't save these dice: ${action.saving.join(", ")}`);
   return action.type === "endTurn"
-    ? finishTurn(progress, totalPoints(turn), false)
+    ? finishTurn(progress, { points: totalPoints(turn), isBust: false, rolls: turn.rolls })
     : { ...progress, currentTurn: turn };
 }
 
-function finishTurn(progress: Progress, points: number, isBust: boolean): Progress {
+function finishTurn(progress: Progress, turn: CompletedTurn): Progress {
   const turnIndex = progress.completedTurns.length;
   const playerIndex = turnIndex % progress.scores.length;
-  const score = (progress.scores[playerIndex] ?? 0) + points;
+  const score = (progress.scores[playerIndex] ?? 0) + turn.points;
   return {
-    completedTurns: [...progress.completedTurns, { points, isBust }],
+    completedTurns: [...progress.completedTurns, turn],
     currentTurn: newTurn,
     scores: progress.scores.with(playerIndex, score),
     redemptionTurnIndex: progress.redemptionTurnIndex ?? (score >= winningScore ? turnIndex : null),

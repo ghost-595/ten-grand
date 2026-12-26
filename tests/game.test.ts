@@ -9,7 +9,7 @@ test("players take turns in order", () => {
   const state = getGameState(makeGame(three, score50, bust, bust, score50));
   expect(state.currentPlayerIndex).toBe(1);
   expect(state.scores).toEqual([100, 0, 0]);
-  expect(turnsOfPlayer(state, 1)).toEqual([{ points: 0, isBust: true }]);
+  expect(turnsOfPlayer(state, 1)).toEqual([{ points: 0, isBust: true, rolls: [] }]);
 });
 
 test("exactly 10,000 starts redemption for everyone else", () => {
