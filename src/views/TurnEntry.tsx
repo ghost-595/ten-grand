@@ -1,0 +1,140 @@
+import { useState } from "react";
+import type { GameState, TurnAction } from "../engine/game.ts";
+import { diceCount, dieFaces, fullHouseValue, isFullHouse, type DieFace } from "../engine/scoring.ts";
+import { remainingDice, saveDice, totalPoints, type Turn } from "../engine/turn.ts";
+import { Die, faceNames } from "./dice.tsx";
+import { formatPoints } from "./format.ts";
+import { Icon } from "./Icon.tsx";
+
+interface Props {
+  player: string;
+  state: GameState;
+  onAction: (action: TurnAction) => void;
+}
+
+/** Records the current player's latest roll. */
+export function TurnEntry({ player, state, onAction }: Props) {
+  const turn = state.currentTurn;
+  const [selection, setSelection] = useState<DieFace[]>([]);
+
+  /** The turn if the selected dice are saved, or `null` if they can't be. */
+  const preview = saveDice(turn, selection);
+  const shown = preview ?? turn;
+  const isTrayFull = selection.length === remainingDice(turn);
+
+  return (
+    <>
+      <main className="content">
+        <section className="panel points">
+          <h2>{player}’s turn</h2>
+          <output aria-label="Points this turn">{formatPoints(totalPoints(shown))}</output>
+          <p>
+            <span>
+              <Icon name="lock" /> {formatPoints(shown.lockedPoints)} locked
+            </span>
+            <span>
+              <Icon name="warning" /> {formatPoints(shown.atRiskPoints)} at risk
+            </span>
+          </p>
+          {state.isRedemption && <p className="to-beat">{formatPoints(state.highScore)} to beat</p>}
+        </section>
+
+        <section className="panel">
+          <Tray
+            saved={turn.savedDice}
+            selection={selection}
+            onRemove={(index) => setSelection(selection.toSpliced(index, 1))}
+          />
+          <p className="hint" aria-live="polite">
+            {hintText(turn, selection, preview)}
+          </p>
+          <div className="dice-pad">
+            {dieFaces.map((face) => (
+              <button
+                key={face}
+                aria-label={`Add ${faceNames[face]}`}
+                disabled={isTrayFull}
+                onClick={() => setSelection([...selection, face])}
+              >
+                <Die face={face} />
+              </button>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <footer className="actions">
+        <div className="button-row">
+          <button
+            className="secondary"
+            disabled={selection.length > 0}
+            onClick={() => onAction({ type: "bust" })}
+          >
+            Bust
+          </button>
+          <button
+            className="secondary"
+            disabled={!preview}
+            onClick={() => onAction({ type: "rollAgain", saving: selection })}
+          >
+            Next roll
+          </button>
+        </div>
+        <button
+          className="primary"
+          disabled={!preview}
+          onClick={() => onAction({ type: "endTurn", saving: selection })}
+        >
+          End turn with {formatPoints(totalPoints(shown))}
+        </button>
+      </footer>
+    </>
+  );
+}
+
+interface TrayProps {
+  saved: readonly DieFace[];
+  selection: DieFace[];
+  onRemove: (index: number) => void;
+}
+
+/** Six slots: dice saved earlier (dimmed), then dice picked from this roll (tap to remove). */
+function Tray({ saved, selection, onRemove }: TrayProps) {
+  const emptySlots = diceCount - saved.length - selection.length;
+  return (
+    <div className="tray">
+      {saved.map((face, i) => (
+        <span key={`saved-${i}`} className="saved" role="img" aria-label={`Saved ${faceNames[face]}`}>
+          <Die face={face} />
+        </span>
+      ))}
+      {selection.map((face, i) => (
+        <button key={`picked-${i}`} aria-label={`Remove ${faceNames[face]}`} onClick={() => onRemove(i)}>
+          <Die face={face} />
+          <span className="remove-badge">
+            <Icon name="close" />
+          </span>
+        </button>
+      ))}
+      {Array.from({ length: emptySlots }, (_, i) => (
+        <span key={`empty-${i}`} className="empty-slot" />
+      ))}
+    </div>
+  );
+}
+
+function hintText(turn: Turn, selection: DieFace[], preview: Turn | null): string {
+  if (selection.length === 0) {
+    return turn.isRollout
+      ? "Rollout! Score on this roll to lock in your points."
+      : `Roll ${diceText(remainingDice(turn))}, then tap the ones to save.`;
+  }
+  if (!preview) return "A, K, Q and J only score as three or more of a kind, or in a full house.";
+  if (isFullHouse([...turn.savedDice, ...selection])) {
+    return `Full house! ${fullHouseValue} points for all six dice.`;
+  }
+  const gained = `+${formatPoints(totalPoints(preview) - totalPoints(turn))} from this roll`;
+  return preview.isRollout ? `${gained}. That’s a rollout!` : gained;
+}
+
+const diceText = (count: number) => (count === 1 ? "1 die" : `${count} dice`);
