@@ -27,6 +27,15 @@ body {
   overscroll-behavior: none;
 }
 
+/* iOS launches an installed app one status bar too short, and only grows it to the
+   full screen if the page is taller than that. 100vh is always the full height. */
+@media (display-mode: standalone) {
+  html,
+  body {
+    height: 100vh;
+  }
+}
+
 body {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
