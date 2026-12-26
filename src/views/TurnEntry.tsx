@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { GameState, TurnAction } from "../engine/game.ts";
 import { diceCount, dieFaces, fullHouseValue, isFullHouse, type DieFace } from "../engine/scoring.ts";
-import { remainingDice, saveDice, totalPoints, type Turn } from "../engine/turn.ts";
+import { remainingDice, saveDice, totalPoints, type SavedDie, type Turn } from "../engine/turn.ts";
 import { Die, faceNames } from "./dice.tsx";
 import { formatPoints } from "./format.ts";
 import { Icon } from "./Icon.tsx";
@@ -20,6 +20,7 @@ export function TurnEntry({ player, state, onAction }: Props) {
   /** The turn if the selected dice are saved, or `null` if they can't be. */
   const preview = saveDice(turn, selection);
   const shown = preview ?? turn;
+  const score = state.scores[state.currentPlayerIndex] ?? 0;
   const isTrayFull = selection.length === remainingDice(turn);
 
   return (
@@ -36,7 +37,10 @@ export function TurnEntry({ player, state, onAction }: Props) {
               <Icon name="warning" /> {formatPoints(shown.atRiskPoints)} at risk
             </span>
           </p>
-          {state.isRedemption && <p className="to-beat">{formatPoints(state.highScore)} to beat</p>}
+          <p className="outlook">
+            <span>{formatPoints(score + totalPoints(shown))} total if you end now</span>
+            {state.isRedemption && <span>{formatPoints(state.highScore)} to beat</span>}
+          </p>
         </section>
 
         <section className="panel">
@@ -93,25 +97,31 @@ export function TurnEntry({ player, state, onAction }: Props) {
 }
 
 interface TrayProps {
-  saved: readonly DieFace[];
+  saved: readonly SavedDie[];
   selection: DieFace[];
   onRemove: (index: number) => void;
 }
 
-/** Six slots: dice saved earlier (dimmed), then dice picked from this roll (tap to remove). */
+/** Six slots: dice saved earlier (dimmed, with the roll they came from), then dice picked from this roll (tap to remove). */
 function Tray({ saved, selection, onRemove }: TrayProps) {
   const emptySlots = diceCount - saved.length - selection.length;
   return (
     <div className="tray">
-      {saved.map((face, i) => (
-        <span key={`saved-${i}`} className="saved" role="img" aria-label={`Saved ${faceNames[face]}`}>
+      {saved.map(({ face, roll }, i) => (
+        <span
+          key={`saved-${i}`}
+          className="saved"
+          role="img"
+          aria-label={`Saved ${faceNames[face]} from roll ${roll}`}
+        >
           <Die face={face} />
+          <span className="badge">{roll}</span>
         </span>
       ))}
       {selection.map((face, i) => (
         <button key={`picked-${i}`} aria-label={`Remove ${faceNames[face]}`} onClick={() => onRemove(i)}>
           <Die face={face} />
-          <span className="remove-badge">
+          <span className="badge remove-badge">
             <Icon name="close" />
           </span>
         </button>
@@ -130,7 +140,7 @@ function hintText(turn: Turn, selection: DieFace[], preview: Turn | null): strin
       : `Roll ${diceText(remainingDice(turn))}, then tap the ones to save.`;
   }
   if (!preview) return "A, K, Q and J only score as three or more of a kind, or in a full house.";
-  if (isFullHouse([...turn.savedDice, ...selection])) {
+  if (isFullHouse([...turn.savedDice.map(({ face }) => face), ...selection])) {
     return `Full house! ${fullHouseValue} points for all six dice.`;
   }
   const gained = `+${formatPoints(totalPoints(preview) - totalPoints(turn))} from this roll`;

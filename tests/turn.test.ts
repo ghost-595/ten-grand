@@ -80,3 +80,19 @@ test("rejects invalid saves", () => {
   expect(totalPoints(turn)).toBe(600);
   expect(remainingDice(turn)).toBe(3);
 });
+
+test("remembers which roll each saved die came from", () => {
+  const first = saveDice(newTurn, ["hundred"])!;
+  const second = saveDice(first, ["fifty", "fifty"])!;
+  expect(second.savedDice).toEqual([
+    { face: "hundred", roll: 1 },
+    { face: "fifty", roll: 2 },
+    { face: "fifty", roll: 2 },
+  ]);
+});
+
+test("roll numbers keep counting after a rollout", () => {
+  const rollout = saveDice(newTurn, fiveAcesAndFifty)!;
+  expect(rollout.savedDice).toEqual([]);
+  expect(saveDice(rollout, ["hundred"])!.savedDice).toEqual([{ face: "hundred", roll: 2 }]);
+});
