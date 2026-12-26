@@ -23,7 +23,7 @@ export function GameOver({ state, onPlayAgain, onChangePlayers }: Props) {
           Play again
         </button>
         <button className="secondary" onClick={onChangePlayers}>
-          Change players
+          Main menu
         </button>
       </footer>
     </>
