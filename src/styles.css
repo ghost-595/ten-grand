@@ -464,6 +464,13 @@ button:disabled {
   z-index: -1;
 }
 
+/* The shading is heavier in dark mode. */
+@media (prefers-color-scheme: dark) {
+  .redemption::after {
+    background-image: linear-gradient(rgb(255 40 55) 12%, rgb(255 40 55 / 28%) 32%, transparent 55%);
+  }
+}
+
 /* Bust and Next roll stretch to fill the height left under the dice. Next roll is wider
    because it's used more. */
 
