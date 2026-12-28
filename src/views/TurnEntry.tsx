@@ -5,6 +5,7 @@ import { remainingDice, saveDice, stopTurn, totalPoints, type SavedDie, type Tur
 import { Die, faceNames } from "./dice.tsx";
 import { formatPoints } from "./format.ts";
 import { Icon } from "./Icon.tsx";
+import { useHold } from "./useHold.ts";
 
 interface Props {
   player: string;
@@ -21,7 +22,13 @@ export function TurnEntry({ player, state, onAction }: Props) {
   const preview = saveDice(turn, selection);
   const shown = preview ?? turn;
   const score = state.scores[state.currentPlayerIndex] ?? 0;
-  const isTrayFull = selection.length === remainingDice(turn);
+  const emptySlots = remainingDice(turn) - selection.length;
+
+  /** Checks the latest selection, because another die may have been tapped during a hold. */
+  const addDice = (dice: DieFace[]) =>
+    setSelection((current) =>
+      current.length + dice.length > remainingDice(turn) ? current : [...current, ...dice],
+    );
 
   return (
     <>
@@ -54,14 +61,12 @@ export function TurnEntry({ player, state, onAction }: Props) {
           </p>
           <div className="dice-pad">
             {dieFaces.map((face) => (
-              <button
+              <DieButton
                 key={face}
-                aria-label={`Add ${faceNames[face]}`}
-                disabled={isTrayFull}
-                onClick={() => setSelection([...selection, face])}
-              >
-                <Die face={face} />
-              </button>
+                face={face}
+                emptySlots={emptySlots}
+                onAdd={addDice}
+              />
             ))}
           </div>
         </section>
@@ -93,6 +98,25 @@ export function TurnEntry({ player, state, onAction }: Props) {
         </button>
       </footer>
     </>
+  );
+}
+
+interface DieButtonProps {
+  face: DieFace;
+  emptySlots: number;
+  onAdd: (dice: DieFace[]) => void;
+}
+
+/** Adds one die when tapped, or three when held if there's room for them. */
+function DieButton({ face, emptySlots, onAdd }: DieButtonProps) {
+  const holdProps = useHold(
+    () => onAdd([face]),
+    () => onAdd(emptySlots >= 3 ? [face, face, face] : [face]),
+  );
+  return (
+    <button aria-label={`Add ${faceNames[face]}`} disabled={emptySlots === 0} {...holdProps}>
+      <Die face={face} />
+    </button>
   );
 }
 
