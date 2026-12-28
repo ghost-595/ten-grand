@@ -1,7 +1,7 @@
 import { winningScore, type DieFace } from "./scoring.ts";
-import { newTurn, saveDice, totalPoints, type ScoredRoll, type Turn } from "./turn.ts";
+import { newTurn, saveDice, stopTurn, totalPoints, type ScoredRoll, type Turn } from "./turn.ts";
 
-/** What the current player did after a roll. */
+/** What the current player did after a roll. `endTurn` saves no dice if they stopped before rolling again. */
 export type TurnAction =
   | { type: "rollAgain"; saving: DieFace[] }
   | { type: "endTurn"; saving: DieFace[] }
@@ -77,7 +77,8 @@ function perform(progress: Progress, action: TurnAction): Progress {
     return finishTurn(progress, { points: lockedPoints, isBust: true, rolls });
   }
 
-  const turn = saveDice(progress.currentTurn, action.saving);
+  const saveOrStop = action.type === "endTurn" ? stopTurn : saveDice;
+  const turn = saveOrStop(progress.currentTurn, action.saving);
   if (!turn) throw new Error(`Can't save these dice: ${action.saving.join(", ")}`);
   return action.type === "endTurn"
     ? finishTurn(progress, { points: totalPoints(turn), isBust: false, rolls: turn.rolls })

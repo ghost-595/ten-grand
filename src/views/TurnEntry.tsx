@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { GameState, TurnAction } from "../engine/game.ts";
 import { diceCount, dieFaces, fullHouseValue, isFullHouse, type DieFace } from "../engine/scoring.ts";
-import { remainingDice, saveDice, totalPoints, type SavedDie, type Turn } from "../engine/turn.ts";
+import { remainingDice, saveDice, stopTurn, totalPoints, type SavedDie, type Turn } from "../engine/turn.ts";
 import { Die, faceNames } from "./dice.tsx";
 import { formatPoints } from "./format.ts";
 import { Icon } from "./Icon.tsx";
@@ -86,7 +86,7 @@ export function TurnEntry({ player, state, onAction }: Props) {
         </div>
         <button
           className="primary"
-          disabled={!preview}
+          disabled={!stopTurn(turn, selection)}
           onClick={() => onAction({ type: "endTurn", saving: selection })}
         >
           End turn with {formatPoints(totalPoints(shown))}

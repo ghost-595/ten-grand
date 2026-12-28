@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
 import { getGameState, turnsOfPlayer } from "../src/engine/game.ts";
+import { updateData } from "../src/storage/updateData.ts";
+import { emptyData } from "../src/storage/savedData.ts";
 import { bust, endTurn, hundreds, makeGame, rollAgain, score2000, score50, score8000 } from "./helpers.ts";
 
 const two = ["P1", "P2"];
@@ -41,4 +43,33 @@ test("a redemption player can overtake", () => {
 test("matching the high score isn't enough", () => {
   const game = makeGame(two, bust, score8000, score8000, score2000, score2000);
   expect(getGameState(game).winner).toBe("P2");
+});
+
+test("ending a turn after choosing to roll again matches ending it right away", () => {
+  const changedMind = getGameState(makeGame(two, rollAgain("hundred"), rollAgain("fifty"), endTurn()));
+  const endedStraightAway = getGameState(makeGame(two, rollAgain("hundred"), endTurn("fifty")));
+  expect(changedMind).toEqual(endedStraightAway);
+  expect(changedMind.completedTurns[0]?.rolls).toHaveLength(2);
+});
+
+test("a rollout can be scored without rolling again", () => {
+  const state = getGameState(makeGame(two, bust, rollAgain(...hundreds(6)), endTurn()));
+  expect(state.scores).toEqual([0, 8000]);
+  expect(state.completedTurns[1]?.rolls).toHaveLength(1);
+});
+
+test("changing your mind at 10,000 starts redemption", () => {
+  const game = makeGame(two, score8000, bust, rollAgain(...hundreds(4)), endTurn());
+  expect(getGameState(game).isRedemption).toBe(true);
+});
+
+test("a turn with no points can't be ended without dice", () => {
+  expect(() => getGameState(makeGame(two, endTurn()))).toThrow();
+  expect(() => getGameState(makeGame(two, rollAgain("fifty"), rollAgain()))).toThrow();
+});
+
+test("undoing a change of mind goes back to the choice to roll again", () => {
+  const currentGame = makeGame(two, rollAgain("fifty"), endTurn());
+  const undone = updateData({ ...emptyData, currentGame }, { type: "actionUndone" });
+  expect(undone.currentGame?.actions).toEqual([rollAgain("fifty")]);
 });

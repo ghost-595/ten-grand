@@ -66,3 +66,11 @@ export function saveDice(turn: Turn, dice: readonly DieFace[]): Turn | null {
     isRollout,
   };
 }
+
+/**
+ * The turn to score if the player stops now, or `null` if they can't. They can stop without
+ * saving more dice, for when they choose to roll again and then change their mind.
+ */
+export function stopTurn(turn: Turn, dice: readonly DieFace[]): Turn | null {
+  return dice.length === 0 && totalPoints(turn) > 0 ? turn : saveDice(turn, dice);
+}
