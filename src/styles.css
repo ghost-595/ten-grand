@@ -431,6 +431,12 @@ button:disabled {
   background: var(--ivory);
 }
 
+.die svg {
+  width: 0.99em;
+  height: 0.99em;
+  fill: currentColor;
+}
+
 .die.red {
   color: var(--red);
 }

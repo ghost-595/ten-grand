@@ -139,7 +139,7 @@ function hintText(turn: Turn, selection: DieFace[], preview: Turn | null): strin
       ? "Rollout! Score on this roll to lock in your points."
       : `Roll ${diceText(remainingDice(turn))}, then tap the ones to save.`;
   }
-  if (!preview) return "A, K, Q and J only score as three or more of a kind, or in a full house.";
+  if (!preview) return "Aces, K, Q and J only score as three or more of a kind, or in a full house.";
   if (isFullHouse([...turn.savedDice.map(({ face }) => face), ...selection])) {
     return `Full house! ${fullHouseValue} points for all six dice.`;
   }
