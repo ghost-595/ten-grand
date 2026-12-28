@@ -2,6 +2,7 @@ import { useState, type Dispatch } from "react";
 import { getGameState, type Game } from "../engine/game.ts";
 import type { SavedData } from "../storage/savedData.ts";
 import type { DataEvent } from "../storage/updateData.ts";
+import { BackBar } from "./BackBar.tsx";
 import { ConfirmDialog } from "./Dialog.tsx";
 import { formatPoints } from "./format.ts";
 import { Icon } from "./Icon.tsx";
@@ -75,17 +76,6 @@ export function HistoryScreen({ data, dispatch, onBack }: Props) {
         />
       )}
     </div>
-  );
-}
-
-function BackBar({ label, title, onBack }: { label: string; title: string; onBack: () => void }) {
-  return (
-    <header className="bar">
-      <button className="text-button" onClick={onBack}>
-        <Icon name="back" /> {label}
-      </button>
-      <h1>{title}</h1>
-    </header>
   );
 }
 

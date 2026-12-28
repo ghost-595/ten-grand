@@ -648,6 +648,40 @@ button:disabled {
   text-align: right;
 }
 
+/* Scoring */
+
+.scoring-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoring-table th,
+.scoring-table td {
+  padding: 10px 0;
+  text-align: right;
+}
+
+.scoring-table th:first-child {
+  text-align: left;
+}
+
+.scoring-table thead th {
+  padding-top: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.scoring-table tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.scoring-table .die {
+  width: 48px;
+  height: 48px;
+  font-size: 1.3rem;
+}
+
 /* History */
 
 .history-row {

@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "./Icon.tsx";
+import { ScoringScreen } from "./ScoringScreen.tsx";
 import { useReorder } from "./useReorder.ts";
 
 const minimumPlayers = 2;
@@ -25,6 +26,7 @@ export function SetupScreen({ initialNames, onStart, onShowHistory }: Props) {
   );
   const nextId = useRef(entries.length);
   const [newestId, setNewestId] = useState<number | null>(null);
+  const [isShowingScoring, setIsShowingScoring] = useState(false);
 
   const { draggedIndex, handleProps } = useReorder(entries.length, (from, to) =>
     setEntries((current) => {
@@ -53,13 +55,26 @@ export function SetupScreen({ initialNames, onStart, onShowHistory }: Props) {
     else if (canStart) onStart(names);
   };
 
+  const showScoring = () => {
+    setNewestId(null); // Otherwise the newest name would take focus again on the way back.
+    setIsShowingScoring(true);
+  };
+
+  // Shown from here, not from App, so that names typed so far are kept.
+  if (isShowingScoring) return <ScoringScreen onBack={() => setIsShowingScoring(false)} />;
+
   return (
     <div className="screen">
       <header className="bar">
         <span />
-        <button className="icon-button" aria-label="History" onClick={onShowHistory}>
-          <Icon name="history" />
-        </button>
+        <div className="button-group">
+          <button className="icon-button" aria-label="Scoring" onClick={showScoring}>
+            <Icon name="help" />
+          </button>
+          <button className="icon-button" aria-label="History" onClick={onShowHistory}>
+            <Icon name="history" />
+          </button>
+        </div>
       </header>
       <main className="content">
         <h1>Ten Grand</h1>
