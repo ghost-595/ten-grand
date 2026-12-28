@@ -161,6 +161,10 @@ button:disabled {
   background: rgb(255 255 255 / 14%);
 }
 
+.secondary.bust {
+  background: rgb(225 25 45 / 42%);
+}
+
 .destructive {
   color: #ff8a84;
 }
@@ -442,6 +446,28 @@ button:disabled {
 .dice-pad .die {
   border-radius: 14px;
   font-size: 2.1rem;
+}
+
+.redemption {
+  color: #ff4650;
+}
+
+/* Bust and Next roll stretch to fill the height left under the dice. */
+
+.turn-content {
+  flex: 0 1 auto;
+  padding-bottom: 4px;
+}
+
+.turn-actions {
+  flex: 1 0 auto;
+  grid-template-rows: minmax(52px, 1fr) auto;
+}
+
+.turn-actions .button-row {
+  align-self: end;
+  height: 100%;
+  max-height: 160px;
 }
 
 /* Game over */

@@ -25,7 +25,7 @@ export function TurnEntry({ player, state, onAction }: Props) {
 
   return (
     <>
-      <main className="content">
+      <main className="content turn-content">
         <section className="panel points">
           <h2>{player}’s turn</h2>
           <output aria-label="Points this turn">{formatPoints(totalPoints(shown))}</output>
@@ -67,10 +67,10 @@ export function TurnEntry({ player, state, onAction }: Props) {
         </section>
       </main>
 
-      <footer className="actions">
+      <footer className="actions turn-actions">
         <div className="button-row">
           <button
-            className="secondary"
+            className="secondary bust"
             disabled={selection.length > 0}
             onClick={() => onAction({ type: "bust" })}
           >
