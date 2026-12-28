@@ -1,4 +1,4 @@
-import { useMemo, useState, type Dispatch } from "react";
+import { useEffect, useMemo, useState, type Dispatch } from "react";
 import { getGameState, type Game } from "../engine/game.ts";
 import type { DataEvent } from "../storage/updateData.ts";
 import { ConfirmDialog, Dialog } from "./Dialog.tsx";
@@ -7,6 +7,9 @@ import { Icon } from "./Icon.tsx";
 import { Scoreboard } from "./Scoreboard.tsx";
 import { ScoreSheet } from "./ScoreSheet.tsx";
 import { TurnEntry } from "./TurnEntry.tsx";
+
+/** Milliseconds before Undo can be pressed again, so a double tap only undoes one action. */
+const undoPause = 750;
 
 interface Props {
   game: Game;
@@ -19,6 +22,18 @@ export function GameScreen({ game, dispatch, onPlayAgain }: Props) {
   const [openDialog, setOpenDialog] = useState<"scoreSheet" | "quit" | null>(null);
   const closeDialog = () => setOpenDialog(null);
 
+  const [isUndoPaused, setIsUndoPaused] = useState(false);
+  useEffect(() => {
+    if (!isUndoPaused) return;
+    const timer = setTimeout(() => setIsUndoPaused(false), undoPause);
+    return () => clearTimeout(timer);
+  }, [isUndoPaused]);
+
+  const undo = () => {
+    dispatch({ type: "actionUndone" });
+    setIsUndoPaused(true);
+  };
+
   return (
     <div className={state.isRedemption ? "screen redemption" : "screen"}>
       <header className="bar">
@@ -30,8 +45,8 @@ export function GameScreen({ game, dispatch, onPlayAgain }: Props) {
           <button
             className="icon-button"
             aria-label="Undo"
-            disabled={game.actions.length === 0}
-            onClick={() => dispatch({ type: "actionUndone" })}
+            disabled={game.actions.length === 0 || isUndoPaused}
+            onClick={undo}
           >
             <Icon name="undo" />
           </button>
