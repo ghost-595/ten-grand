@@ -448,8 +448,20 @@ button:disabled {
   font-size: 2.1rem;
 }
 
-.redemption {
+.redemption h1 {
   color: #ff4650;
+}
+
+/* A glow around the edges of the screen, behind everything else. */
+.redemption::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  box-shadow: inset 0 0 44px 6px rgb(255 40 55 / 70%);
+  /* iOS shades the status bar, hiding most of the glow there, so this adds more behind it. */
+  background: linear-gradient(rgb(255 40 55 / 31%), rgb(255 40 55 / 3%) 32%, transparent 45%) top / 100%
+    env(safe-area-inset-top) no-repeat;
+  z-index: -1;
 }
 
 /* Bust and Next roll stretch to fill the height left under the dice. */

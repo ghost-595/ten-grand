@@ -20,9 +20,9 @@ export function GameScreen({ game, dispatch, onPlayAgain }: Props) {
   const closeDialog = () => setOpenDialog(null);
 
   return (
-    <div className="screen">
+    <div className={state.isRedemption ? "screen redemption" : "screen"}>
       <header className="bar">
-        {state.isRedemption ? <h1 className="redemption">Redemption</h1> : <h1>Ten Grand</h1>}
+        <h1>{state.isRedemption ? "Redemption" : "Ten Grand"}</h1>
         <div className="button-group">
           <button className="icon-button" aria-label="Score sheet" onClick={() => setOpenDialog("scoreSheet")}>
             <Icon name="sheet" />
